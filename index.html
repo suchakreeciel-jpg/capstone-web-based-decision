@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>DSS Portal — ระบบคัดกรองคำร้อง</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect width="9" height="9" rx="2" fill="#fff" opacity=".9"/>
+          <rect x="11" width="9" height="9" rx="2" fill="#fff" opacity=".6"/>
+          <rect y="11" width="9" height="9" rx="2" fill="#fff" opacity=".6"/>
+          <rect x="11" y="11" width="9" height="9" rx="2" fill="#fff" opacity=".3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">DSS Portal</div>
+        <div class="logo-sub">Decision Support System</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">เมนูหลัก</div>
+      <a class="nav-item active" data-page="search" onclick="switchPage('search',this)">
+        <span class="nav-ico">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 9.5L13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span>ค้นหาผู้รับผิดชอบ</span>
+      </a>
+      <a class="nav-item" data-page="tickets" onclick="switchPage('tickets',this)">
+        <span class="nav-ico">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 7h6M5 9.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </span>
+        <span>คำร้องทั้งหมด</span>
+        <span class="nav-badge">10</span>
+      </a>
+      <a class="nav-item" data-page="report" onclick="switchPage('report',this)">
+        <span class="nav-ico">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="8" width="3" height="6" rx="1" fill="currentColor" opacity=".7"/><rect x="6.5" y="5" width="3" height="9" rx="1" fill="currentColor" opacity=".85"/><rect x="11" y="2" width="3" height="12" rx="1" fill="currentColor"/></svg>
+        </span>
+        <span>รายงานสรุป</span>
+      </a>
+
+      <div class="nav-group-label" style="margin-top:16px">จัดการระบบ</div>
+      <a class="nav-item" href="#">
+        <span class="nav-ico">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 13c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span>ทีมและกลุ่มงาน</span>
+      </a>
+      <a class="nav-item" href="#">
+        <span class="nav-ico">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </span>
+        <span>ฐานความรู้</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-av">T1</div>
+        <div>
+          <div class="user-name">Tier 1 Support</div>
+          <div class="user-role">IT Support</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar" id="topbar">
+      <div class="breadcrumb">
+        <span class="bc-root">DSS Portal</span>
+        <span class="bc-sep">/</span>
+        <span class="bc-cur" id="bcCur">ค้นหาผู้รับผิดชอบ</span>
+      </div>
+      <div class="topbar-right">
+        <div class="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2a5 5 0 00-5 5v3l-1.5 2h13L14 10V7a5 5 0 00-5-5z" stroke="currentColor" stroke-width="1.5"/><path d="M7 14a2 2 0 004 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="notif-dot"></span>
+        </div>
+        <button class="btn-topbar" id="topbarBtn" onclick="topbarAction()">+ เพิ่มคำร้องใหม่</button>
+      </div>
+    </header>
+
+    <!-- ===== PAGE: SEARCH ===== -->
+    <div class="page active" id="page-search">
+      <div class="content-inner">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">ค้นหาผู้รับผิดชอบ</h1>
+            <p class="page-sub">ระบุ Error Code หรือคำสำคัญ เพื่อระบุทีมปลายทางและส่งต่องานได้ทันที</p>
+          </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon">🔍</div>
+            <div class="stat-body">
+              <div class="stat-num">124</div>
+              <div class="stat-lbl">ค้นหาวันนี้</div>
+              <div class="stat-trend up">↑ 12%</div>
+            </div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-icon">✓</div>
+            <div class="stat-body">
+              <div class="stat-num">94.2%</div>
+              <div class="stat-lbl">ความแม่นยำ</div>
+              <div class="stat-trend up">↑ 2.1%</div>
+            </div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-icon">⚠</div>
+            <div class="stat-body">
+              <div class="stat-num">3</div>
+              <div class="stat-lbl">ตั๋วตกค้าง</div>
+              <div class="stat-trend down">↓ จาก 18</div>
+            </div>
+          </div>
+          <div class="stat-card stat-purple">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-body">
+              <div class="stat-num">2.4<span class="stat-unit">วิ</span></div>
+              <div class="stat-lbl">เวลาค้นหาเฉลี่ย</div>
+              <div class="stat-trend up">↓ จาก 45 นาที</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEARCH BOX -->
+        <div class="search-box">
+          <div class="search-main">
+            <div class="search-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="7.5" cy="7.5" r="5" stroke="#6b7db3" stroke-width="1.8"/><path d="M11.5 11.5L15.5 15.5" stroke="#6b7db3" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <input class="search-input-main" id="searchInput" type="text" placeholder="พิมพ์ Error Code เช่น HTTP 500, NAV Budget Error, ETL Failed..."/>
+            <button class="btn-search-main" onclick="doSearch()">ค้นหา</button>
+          </div>
+          <div class="search-filters">
+            <div class="filter-group">
+              <label>ทีม</label>
+              <select id="teamSelect">
+                <option value="">ทุกทีม</option>
+                <option value="Infrastructure">Infrastructure</option>
+                <option value="Accounting">Accounting</option>
+                <option value="System Analyst">System Analyst</option>
+                <option value="Data Analysis">Data Analysis</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>ความเร่งด่วน</label>
+              <select id="prioritySelect">
+                <option value="">ทั้งหมด</option>
+                <option value="critical">วิกฤต (Critical)</option>
+                <option value="high">สูง (High)</option>
+                <option value="medium">กลาง (Medium)</option>
+                <option value="low">ต่ำ (Low)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>ความถี่</label>
+              <select id="freqSelect">
+                <option value="">ทั้งหมด</option>
+                <option value="common">พบบ่อย</option>
+                <option value="rare">พบไม่บ่อย</option>
+              </select>
+            </div>
+            <button class="btn-clear-filter" onclick="clearSearch()">ล้างตัวกรอง</button>
+          </div>
+          <div class="quick-tags" id="quickTags"></div>
+        </div>
+
+        <div id="defaultState">
+          <div class="hint-text">💡 กด Enter หรือคลิก "ค้นหา" เพื่อดูผลลัพธ์ หรือคลิก Error Code ด้านบนเพื่อค้นหาทันที</div>
+        </div>
+
+        <div id="resultsSection" style="display:none">
+          <div class="results-bar">
+            <span class="results-count">พบ <strong id="resultCount">0</strong> ผลลัพธ์</span>
+            <select class="sort-sel">
+              <option>เรียงตามความแม่นยำ</option>
+              <option>เรียงตามทีม</option>
+            </select>
+          </div>
+          <div id="cardList" class="card-list"></div>
+        </div>
+
+        <div id="emptyState" style="display:none" class="empty-wrap">
+          <div class="empty-ill">🔍</div>
+          <div class="empty-t">ไม่พบผลลัพธ์</div>
+          <div class="empty-s">ลองใช้คำสำคัญอื่น หรือเปลี่ยนตัวกรอง</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: TICKETS ===== -->
+    <div class="page" id="page-tickets">
+      <div class="content-inner">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">คำร้องทั้งหมด</h1>
+            <p class="page-sub">รายการ Ticket ทั้งหมดในระบบ คลิกเพื่อดูรายละเอียด</p>
+          </div>
+          <button class="btn-primary-pill" onclick="openNewTicket()">+ สร้างคำร้องใหม่</button>
+        </div>
+
+        <!-- TICKET FILTERS -->
+        <div class="ticket-filter-bar">
+          <div class="tfilter-tabs">
+            <button class="tftab active" onclick="filterTickets('all',this)">ทั้งหมด <span class="tftab-count">10</span></button>
+            <button class="tftab" onclick="filterTickets('open',this)">เปิดอยู่ <span class="tftab-count">4</span></button>
+            <button class="tftab" onclick="filterTickets('inprogress',this)">กำลังดำเนินการ <span class="tftab-count">3</span></button>
+            <button class="tftab" onclick="filterTickets('resolved',this)">แก้ไขแล้ว <span class="tftab-count">3</span></button>
+          </div>
+          <input class="ticket-search-input" type="text" placeholder="ค้นหาคำร้อง..." oninput="searchTickets(this.value)"/>
+        </div>
+
+        <!-- TICKET TABLE HEADER -->
+        <div class="ticket-table">
+          <div class="ticket-thead">
+            <div class="th-key">รหัส</div>
+            <div class="th-title">หัวข้อปัญหา</div>
+            <div class="th-team">ทีม</div>
+            <div class="th-pri">ความเร่งด่วน</div>
+            <div class="th-status">สถานะ</div>
+            <div class="th-date">วันที่แจ้ง</div>
+          </div>
+          <div id="ticketList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: REPORT ===== -->
+    <div class="page" id="page-report">
+      <div class="content-inner">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">รายงานสรุป</h1>
+            <p class="page-sub">ภาพรวม Ticket และการกระจายงานของแต่ละทีม</p>
+          </div>
+          <div class="report-period">
+            <select class="period-sel">
+              <option>เดือนนี้ (เม.ย. 2568)</option>
+              <option>เดือนที่แล้ว</option>
+              <option>ไตรมาสนี้</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- REPORT STATS -->
+        <div class="report-stats">
+          <div class="rstat-card">
+            <div class="rstat-num" style="color:#4f86f7">10</div>
+            <div class="rstat-lbl">Ticket ทั้งหมด</div>
+          </div>
+          <div class="rstat-card">
+            <div class="rstat-num" style="color:#f59e0b">4</div>
+            <div class="rstat-lbl">เปิดอยู่</div>
+          </div>
+          <div class="rstat-card">
+            <div class="rstat-num" style="color:#6366f1">3</div>
+            <div class="rstat-lbl">กำลังดำเนินการ</div>
+          </div>
+          <div class="rstat-card">
+            <div class="rstat-num" style="color:#10b981">3</div>
+            <div class="rstat-lbl">แก้ไขแล้ว</div>
+          </div>
+        </div>
+
+        <!-- CHARTS -->
+        <div class="chart-grid">
+          <div class="chart-card chart-card-wide">
+            <div class="chart-header">
+              <div class="chart-title">จำนวน Ticket แยกตามทีม</div>
+              <div class="chart-sub">แสดงภาระงานของแต่ละทีมในปัจจุบัน</div>
+            </div>
+            <div class="chart-wrap"><canvas id="chartTeam"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Ticket แยกตามสถานะ</div>
+            </div>
+            <div class="chart-wrap chart-wrap-sm"><canvas id="chartStatus"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Ticket แยกตามความเร่งด่วน</div>
+            </div>
+            <div class="chart-wrap chart-wrap-sm"><canvas id="chartPriority"></canvas></div>
+          </div>
+        </div>
+
+        <!-- TEAM BREAKDOWN TABLE -->
+        <div class="team-breakdown">
+          <div class="chart-header" style="padding:0 0 14px">
+            <div class="chart-title">รายละเอียดแต่ละทีม</div>
+          </div>
+          <div class="breakdown-table">
+            <div class="bt-head">
+              <div>ทีม</div><div>Ticket</div><div>เปิดอยู่</div><div>กำลังทำ</div><div>เสร็จแล้ว</div><div>เฉลี่ย (วัน)</div>
+            </div>
+            <div class="bt-row" style="--dot:#4f86f7">
+              <div><span class="team-dot"></span>Infrastructure</div><div>4</div><div>2</div><div>1</div><div>1</div><div>1.2</div>
+            </div>
+            <div class="bt-row" style="--dot:#f59e0b">
+              <div><span class="team-dot"></span>Accounting</div><div>3</div><div>1</div><div>1</div><div>1</div><div>2.5</div>
+            </div>
+            <div class="bt-row" style="--dot:#10b981">
+              <div><span class="team-dot"></span>System Analyst</div><div>2</div><div>1</div><div>1</div><div>0</div><div>3.1</div>
+            </div>
+            <div class="bt-row" style="--dot:#a855f7">
+              <div><span class="team-dot"></span>Data Analysis</div><div>1</div><div>0</div><div>0</div><div>1</div><div>0.8</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end .main -->
+</div><!-- end .app -->
+
+<!-- ===== MODAL: KNOWLEDGE DETAIL ===== -->
+<div class="overlay" id="kbModal" onclick="closeKb(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <div>
+        <div class="modal-code" id="kbCode"></div>
+        <h2 class="modal-title" id="kbTitle"></h2>
+      </div>
+      <button class="modal-x" onclick="closeKbDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="kbBody"></div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeKbDirect()">ปิด</button>
+      <button class="btn-cta" onclick="assignFromKb()">ส่งต่อทีมนี้ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: TICKET DETAIL ===== -->
+<div class="overlay" id="ticketModal" onclick="closeTk(event)">
+  <div class="modal-box modal-box-wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <div>
+        <div class="modal-code" id="tkCode"></div>
+        <h2 class="modal-title" id="tkTitle"></h2>
+      </div>
+      <button class="modal-x" onclick="closeTkDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="tkBody"></div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeTkDirect()">ปิด</button>
+      <button class="btn-cta" onclick="closeTkDirect()">อัปเดตสถานะ</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
